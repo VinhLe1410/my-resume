@@ -81,6 +81,7 @@
       <a
         class="icon-button previous"
         href={previous ? `#${previous.id}` : undefined}
+        role={previous ? undefined : 'link'}
         aria-label={previous ? `Previous: ${previous.label}` : 'Previous section'}
         aria-disabled={!previous}
         aria-keyshortcuts="ArrowLeft"
@@ -91,6 +92,7 @@
       <a
         class="icon-button next"
         href={next ? `#${next.id}` : undefined}
+        role={next ? undefined : 'link'}
         aria-label={next ? `Next: ${next.label}` : 'Next section'}
         aria-disabled={!next}
         aria-keyshortcuts="ArrowRight"
