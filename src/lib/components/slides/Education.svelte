@@ -77,21 +77,20 @@
 
   h3 {
     color: var(--color-primary);
-    font: 700 clamp(1.6rem, 3.2vw, 2.8rem)/1.13 var(--font-headline);
+    font: 700 clamp(1.6rem, 2.8vw, 2.5rem)/1.13 var(--font-headline);
     letter-spacing: -0.045em;
+    text-wrap: balance;
   }
 
   .institution {
-    margin-top: 0.75rem;
-    color: var(--color-muted);
-    font: 400 0.75rem/1.5 var(--font-mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    margin-top: 0.45rem;
+    color: var(--color-secondary);
+    font: 500 1.125rem/1.5 var(--font-headline);
   }
 
   .description {
     max-width: 65ch;
-    margin-top: 1.75rem;
+    margin-top: 1.25rem;
     color: var(--color-secondary);
     font: 400 1.05rem/1.6 var(--font-headline);
   }
@@ -150,8 +149,17 @@
   @media (max-width: 760px) {
     .degree-entry {
       grid-template-columns: 1fr;
-      gap: 1.5rem;
-      padding-bottom: 3.5rem;
+      gap: 0.875rem;
+      padding-block: 2rem;
+    }
+
+    h3 {
+      font-size: clamp(1.4rem, 6.5vw, 1.6rem);
+    }
+
+    .description {
+      margin-top: 0.875rem;
+      font-size: 1rem;
     }
 
     .meta {

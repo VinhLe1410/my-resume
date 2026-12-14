@@ -91,7 +91,7 @@ export const resume: Resume = {
       'Full-stack and software developer in Melbourne building applications, automation, and AI-assisted products with TypeScript, React, and AWS.',
     focus: [
       {
-        title: 'ReviewerBox',
+        title: 'Rigorist',
         context: 'Personal · agentic development',
         text: 'AI coding agents that review pull requests in disposable sandboxes, with a person approving every review before it posts.',
       },
@@ -162,12 +162,12 @@ export const resume: Resume = {
 
   projects: [
     {
-      name: 'ReviewerBox',
+      name: 'Rigorist',
       status: 'In progress',
       period: 'Nov 2026 – Now',
       summary:
         'A self-hosted place where coding agents review pull requests inside throwaway sandboxes, and a person decides what gets posted.',
-      why: 'Agents now write code faster than people can review it. ReviewerBox tests whether an agent can take the first review pass safely, so human reviewers start from findings instead of a blank diff.',
+      why: 'Agents now write code faster than people can review it. Rigorist tests whether an agent can take the first review pass safely, so human reviewers start from findings instead of a blank diff.',
       tags: ['TanStack Start', 'React', 'SQLite', 'Drizzle', 'Podman'],
     },
   ],

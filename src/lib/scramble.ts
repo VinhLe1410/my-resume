@@ -1,6 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
 
-export const GLYPHS = '!<>-_\\/[]{}=+*^?#%$';
+const GLYPHS = '!<>-_\\/[]{}=+*^?#%$';
 
 // Letters flicker through random glyphs and settle left to right. Only letters and digits change,
 // so arrows and spaces stay put. Use on monospace text, so the width never jumps.
@@ -43,28 +43,17 @@ function scrambler(element: HTMLElement, durationMs: number) {
   };
 }
 
-// Scrambles on hover or focus.
-export const scramble: Attachment<HTMLElement> = (element) => {
-  const effect = scrambler(element, 420);
-  if (!effect) return;
-  element.addEventListener('pointerenter', effect.run);
-  element.addEventListener('focus', effect.run);
-  return () => {
-    effect.stop();
-    element.removeEventListener('pointerenter', effect.run);
-    element.removeEventListener('focus', effect.run);
-  };
-};
-
-// Decodes each time the element scrolls into view, so every section arrival gets the same beat.
+// Decode only on the first visit to each section.
 // The real text stays in aria-label, so screen readers never hear the glyphs.
 export const decodeOnView: Attachment<HTMLElement> = (element) => {
-  const effect = scrambler(element, 700);
+  const effect = scrambler(element, 320);
   if (!effect) return;
   element.setAttribute('aria-label', element.textContent ?? '');
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (entry.isIntersecting) effect.run();
+      if (!entry.isIntersecting) return;
+      effect.run();
+      observer.disconnect();
     },
     { rootMargin: '0px 0px -20% 0px' },
   );

@@ -31,7 +31,7 @@
   function isTyping(target: EventTarget | null): boolean {
     return (
       target instanceof HTMLElement &&
-      target.closest('input, textarea, select, [contenteditable], [role="textbox"]') !== null
+      target.closest('input:not([type="radio"]), textarea, select, [contenteditable], [role="textbox"]') !== null
     );
   }
 
@@ -96,8 +96,18 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<button type="button" class="trigger" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" onclick={openBar}>
-  <kbd>/</kbd><span>search</span>
+<button
+  type="button"
+  class="icon-button trigger"
+  aria-label="Search"
+  title="Search (/)"
+  aria-haspopup="dialog"
+  aria-keyshortcuts="/ Control+K Meta+K"
+  onclick={openBar}
+>
+  <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"
+    ><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" /></svg
+  >
 </button>
 
 <!-- Escape closes the dialog natively; the click handler only adds backdrop dismissal. -->
@@ -120,7 +130,7 @@
       aria-controls="command-results"
       aria-autocomplete="list"
       aria-activedescendant={activeResult ? `command-option-${activeResult.index}` : undefined}
-      placeholder="Search roles, side projects, skills, contact"
+      placeholder="Search the résumé"
       autocomplete="off"
       spellcheck="false"
     />
@@ -151,7 +161,7 @@
             >
             <span class="option-detail">{result.entry.detail}</span>
             <span class="option-action" class:has-status={status?.key === result.entry.key} aria-hidden="true"
-              >{status?.key === result.entry.key ? status.text : `↵ ${actionLabels[result.entry.action.kind]}`}</span
+              >{status?.key === result.entry.key ? status.text : actionLabels[result.entry.action.kind]}</span
             >
           </div>
         {/each}
@@ -169,8 +179,8 @@
   <p class="sr-only" aria-live="polite">{status?.text ?? ''}</p>
 
   <div class="hints" aria-hidden="true">
-    <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-    <span><kbd>↵</kbd> select</span>
+    <span><kbd>Up</kbd><kbd>Down</kbd> move</span>
+    <span><kbd>Enter</kbd> select</span>
     <span><kbd>Esc</kbd> close</span>
   </div>
 </dialog>
@@ -178,25 +188,6 @@
 <style>
   :global(html:has(.command-bar[open])) {
     overflow: hidden;
-  }
-
-  .trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: var(--color-muted);
-    font: 400 0.6rem/1.3 var(--font-mono);
-    cursor: pointer;
-    transition: color 180ms ease;
-  }
-
-  .trigger:hover {
-    color: var(--color-primary);
-  }
-
-  .trigger:hover kbd {
-    border-color: var(--color-outline);
-    color: var(--color-primary);
   }
 
   .command-bar {
@@ -207,9 +198,10 @@
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--color-outline-subtle);
+    border-radius: 0.875rem;
     background: var(--color-surface);
     color: var(--color-secondary);
-    box-shadow: 0 2rem 5rem -1rem rgb(0 0 0 / 0.7);
+    box-shadow: 0 2rem 5rem -1rem rgb(0 0 0 / 0.3);
   }
 
   .command-bar[open] {
@@ -219,7 +211,8 @@
   }
 
   .command-bar::backdrop {
-    background: rgb(0 0 0 / 0.62);
+    background: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.62));
+    backdrop-filter: blur(5px);
   }
 
   @keyframes command-in {
@@ -381,23 +374,25 @@
     gap: 0.35rem;
   }
 
-  @media (max-width: 760px) {
-    .trigger {
-      min-height: 2.75rem;
-      padding-inline: 0.9rem;
-      border: 1px solid var(--color-outline-subtle);
-      color: var(--color-primary);
-      font-size: 0.67rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .trigger kbd {
-      display: none;
-    }
-
+  @media (max-width: 900px) {
     .command-bar {
-      margin-top: 1rem;
+      margin-top: 0.75rem;
+      width: min(40rem, calc(100vw - 1.5rem));
+      max-height: min(36rem, calc(100dvh - 1.5rem));
+    }
+
+    .prompt {
+      gap: 0.5rem;
+      padding-inline: 1rem 0.5rem;
+    }
+
+    input {
+      font-size: 1rem;
+    }
+
+    .option {
+      column-gap: 0.5rem;
+      padding-inline: 1rem;
     }
 
     .close kbd,
@@ -408,14 +403,13 @@
 
     .close span {
       display: inline;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      font: 500 0.875rem var(--font-headline);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .trigger {
-      transition: none;
+    .command-bar[open] {
+      animation: none;
     }
   }
 </style>

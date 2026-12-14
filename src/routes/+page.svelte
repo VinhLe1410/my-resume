@@ -5,7 +5,6 @@
   import Sidebar from '$lib/components/Sidebar.svelte';
   import SlideContainer from '$lib/components/SlideContainer.svelte';
   import { goToSection } from '$lib/navigation';
-  import { scramble } from '$lib/scramble';
   import { slides, type SlideId } from '$lib/slides';
   import { onMount } from 'svelte';
 
@@ -79,46 +78,40 @@
   <main class="reading-pane" aria-label="Resume sections"><SectionBar /><SlideContainer /></main>
   <footer class="controls" aria-label="Section navigation">
     <div class="controls-inner">
-      {#if previous}
-        <a class="control previous" href="#{previous.id}">
-          <span class="control-caption">Previous</span>
-          <span class="control-name" {@attach scramble}>← {previous.label}</span>
-        </a>
-      {:else}
-        <span></span>
-      {/if}
-      <div class="progress">
-        <span class="position" aria-label="Section {activeIndex + 1} of {slides.length}"
-          >0{activeIndex + 1} / 0{slides.length}</span
-        >
-        <div class="shortcuts">
-          <span class="keyboard-hint" aria-label="Use the left and right arrow keys to change sections"
-            ><kbd>←</kbd><kbd>→</kbd> switch</span
-          >
-          <CommandBar />
-        </div>
-      </div>
-      {#if next}
-        <a class="control next" href="#{next.id}">
-          <span class="control-caption">Next</span>
-          <span class="control-name" {@attach scramble}>{next.label} →</span>
-        </a>
-      {:else}
-        <span></span>
-      {/if}
+      <a
+        class="icon-button previous"
+        href={previous ? `#${previous.id}` : undefined}
+        aria-label={previous ? `Previous: ${previous.label}` : 'Previous section'}
+        aria-disabled={!previous}
+        aria-keyshortcuts="ArrowLeft"
+      >
+        <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+      </a>
+      <CommandBar />
+      <a
+        class="icon-button next"
+        href={next ? `#${next.id}` : undefined}
+        aria-label={next ? `Next: ${next.label}` : 'Next section'}
+        aria-disabled={!next}
+        aria-keyshortcuts="ArrowRight"
+      >
+        <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </a>
     </div>
   </footer>
 </div>
 
 <style>
   :global(html) {
+    --page-gutter: clamp(1.25rem, 4.5vw, 5rem);
     --resume-header-height: 4.75rem;
+    --controls-height: 3.5rem;
     --section-bar-height: 3.5rem;
     --section-pad-top: clamp(2.5rem, 4vw, 5rem);
     /* Space between the site header and a full-size section heading once it sticks. */
     --landing-gap: clamp(1rem, 1.6vw, 1.5rem);
     scroll-padding-top: var(--resume-header-height);
-    scroll-padding-bottom: 4.75rem;
+    scroll-padding-bottom: var(--controls-height);
     scrollbar-gutter: stable;
   }
 
@@ -130,14 +123,14 @@
 
   .resume-shell {
     min-height: 100dvh;
-    padding-bottom: 4.75rem;
+    padding-block: var(--resume-header-height) var(--controls-height);
   }
 
   .reading-pane {
     width: 100%;
     max-width: 90rem;
     margin-inline: auto;
-    padding-inline: clamp(1.25rem, 4.5vw, 5rem);
+    padding-inline: var(--page-gutter);
   }
 
   .controls {
@@ -146,94 +139,56 @@
     right: 0;
     bottom: 0;
     left: 0;
-    min-height: 4.75rem;
     border-top: 1px solid var(--color-outline-subtle);
     background: var(--color-base);
   }
 
   .controls-inner {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    max-width: 90rem;
-    min-height: 4.75rem;
-    margin-inline: auto;
-    padding-inline: clamp(1.25rem, 4.5vw, 5rem);
-  }
-
-  .control {
     display: flex;
-    flex-direction: column;
     justify-content: center;
-    gap: 0.25rem;
-    width: fit-content;
-    min-height: 3.5rem;
-    color: var(--color-primary);
-    font: 400 0.75rem/1.3 var(--font-mono);
-  }
-
-  .control:hover .control-name {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-
-  .control.next {
-    justify-self: end;
-    text-align: right;
-  }
-
-  .progress {
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
+    min-height: var(--controls-height);
   }
 
-  .shortcuts {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
+  .controls-inner a[aria-disabled='true'] {
+    opacity: 0.3;
+    pointer-events: none;
   }
 
-  .control-caption,
-  .position,
-  .keyboard-hint {
-    color: var(--color-muted);
-    font: 400 0.67rem/1.3 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .position {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .keyboard-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.6rem;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  @media (max-width: 760px) {
+  @media (min-width: 901px) and (max-height: 810px) {
     :global(html) {
-      --resume-header-height: 6.25rem;
-      --section-bar-height: 3rem;
+      --resume-header-height: 4rem;
     }
   }
 
-  @media (max-width: 760px), (max-height: 700px) {
-    .keyboard-hint {
+  @media (max-width: 900px) {
+    :global(html) {
+      --resume-header-height: 3.75rem;
+      --controls-height: calc(4rem + env(safe-area-inset-bottom));
+      --section-bar-height: 2.5rem;
+    }
+
+    /* The section links form the bottom bar. Keep search beside the theme picker. */
+    .controls {
+      inset: 0 var(--page-gutter) auto auto;
+      border: 0;
+      background: transparent;
+    }
+
+    .controls-inner {
+      min-height: var(--resume-header-height);
+    }
+
+    .controls-inner a {
       display: none;
     }
   }
 
-  @media (max-width: 360px) {
-    .control {
-      font-size: 0.68rem;
+  @media (max-width: 900px) and (max-height: 500px) {
+    :global(html) {
+      --resume-header-height: 3rem;
+      --controls-height: calc(3rem + env(safe-area-inset-bottom));
     }
   }
 </style>

@@ -1,25 +1,24 @@
 <script lang="ts">
   import { brandIcons } from '$lib/brand-icons';
   import ActivityHeatmap from '$lib/components/ActivityHeatmap.svelte';
-  import DecodeText from '$lib/components/DecodeText.svelte';
   import ShaderCanvas from '$lib/components/ShaderCanvas.svelte';
-  import { ascii } from '$lib/shaders';
   import type { About } from '$lib/data/resume';
+  import { ribbon } from '$lib/shaders';
   import { onMount } from 'svelte';
 
   let { data }: { data: About } = $props();
 
-  const profiles = $derived(
-    data.contact.flatMap((row) => {
-      if (row.kind !== 'link') return [];
+  const contacts = $derived(
+    data.contact.map((row) => {
+      if (row.kind === 'email') return { ...row, href: `mailto:${row.address}` };
       const icon = brandIcons[row.label];
       if (!icon) throw new Error(`No icon for the ${row.label} profile link`);
-      return [{ label: row.label, href: row.href, icon }];
+      return { ...row, icon };
     }),
   );
 
   // Victoria observes AEST/AEDT; rendered after mount so the prerendered page carries no build-time clock.
-  let localTime: string | null = $state(null);
+  let localTime = $state('');
 
   onMount(() => {
     const format = new Intl.DateTimeFormat('en-AU', {
@@ -36,63 +35,63 @@
 </script>
 
 <section class="intro" aria-label="About">
-  <div class="backdrop"><ShaderCanvas fragment={ascii} /></div>
   <div class="layout">
     <div class="identity">
-      <!-- The profile links follow the name like a footnote marker, outside the heading's text. -->
-      <div class="name-line">
-        <h1 tabindex="-1">{data.name}</h1>
-        <ul class="profiles" aria-label="Profiles">
-          {#each profiles as profile (profile.label)}
-            <li>
-              <a href={profile.href} title={profile.label} target="_blank" rel="noopener noreferrer external">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d={profile.icon} /></svg>
-                <span class="sr-only">{profile.label}</span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-      </div>
+      <div class="backdrop"><ShaderCanvas fragment={ribbon} /></div>
+      <h1 tabindex="-1">{data.name}</h1>
+      <p class="role">{data.role}</p>
       <p class="details">
-        <span class="role">{data.role}</span>
-        <span>{data.location}</span>
-        <span class="clock"
-          ><DecodeText
-            text={localTime ? `${localTime} local time` : null}
-            placeholder="00:00 pm AEST local time"
-          /></span
-        >
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.75" />
+          </svg>
+          {data.location}
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></svg>
+          <span class="sr-only">Local time</span>{localTime}
+        </span>
       </p>
+      <ul class="profiles" aria-label="Contact and profiles">
+        {#each contacts as contact (contact.label)}
+          <li>
+            <a
+              class="action"
+              href={contact.href}
+              target={contact.kind === 'link' ? '_blank' : undefined}
+              rel="noopener noreferrer external"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                {#if contact.kind === 'email'}
+                  <path
+                    d="M1.5 2.5h13a1.5 1.5 0 0 1 1.4 1L8 8.7.1 3.5a1.5 1.5 0 0 1 1.4-1ZM0 5l8 5.25L16 5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 12Z"
+                  />
+                {:else}
+                  <path d={contact.icon} />
+                {/if}
+              </svg>
+              {contact.label}
+            </a>
+          </li>
+        {/each}
+      </ul>
     </div>
 
     <div class="essay">
-      <!-- Each character appears in turn, like a terminal typing; screen readers get the whole line at once. -->
-      <p class="headline">
-        <span class="sr-only">{data.headline}</span>
-        <span class="ghost" aria-hidden="true">{data.headline}</span>
-        <span class="typed" aria-hidden="true"
-          >{#each Array.from(data.headline) as char, index (index)}<span style:--i={index}>{char}</span>{/each}<span
-            class="caret"
-            style:--n={data.headline.length}
-          ></span></span
-        >
-      </p>
+      <p class="headline">{data.headline}</p>
       <p class="summary">{data.intro}</p>
       <p class="now"><span>Now</span>{data.now}</p>
     </div>
 
-    <div class="activity">
-      <p class="label">Activity</p>
-      <ActivityHeatmap />
-    </div>
+    <ActivityHeatmap />
 
     <div class="focus">
-      <p class="label" id="about-focus">Currently working on</p>
-      <ul aria-labelledby="about-focus">
+      <h2>Currently working on</h2>
+      <ul>
         {#each data.focus as item (item.title)}
           <li>
-            <p class="focus-title">{item.title} <span>{item.context}</span></p>
-            <p class="focus-text">{item.text}</p>
+            <h3>{item.title} <span>{item.context}</span></h3>
+            <p>{item.text}</p>
           </li>
         {/each}
       </ul>
@@ -102,285 +101,273 @@
 
 <style>
   .intro {
-    position: relative;
     container: intro / inline-size;
     display: grid;
     align-content: center;
-    min-height: 100%;
-    padding-block: clamp(2rem, 4vw, 4.5rem);
+    padding-block: clamp(2rem, 5dvh, 4.5rem);
   }
 
-  /* The glyph field fills the open space around the name and fades out before any paragraph. */
-  .backdrop {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    mask-image: radial-gradient(ellipse 90% 26% at 70% 12%, black 15%, transparent 70%);
-  }
-
-  @container intro (min-width: 42rem) {
-    .backdrop {
-      mask-image: radial-gradient(ellipse 34% 40% at 24% 42%, black 20%, transparent 72%);
-    }
-  }
-
-  .layout {
-    position: relative;
-  }
-
-  /* Identity top left, essay top right, activity and current work underneath. */
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'identity' 'essay' 'activity' 'focus';
-    row-gap: 3rem;
-  }
-
-  @container intro (min-width: 42rem) {
-    .layout {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-areas:
-        'identity essay'
-        'activity focus';
-      column-gap: clamp(2.5rem, 6cqi, 6rem);
-      row-gap: clamp(3rem, 7dvh, 5rem);
-    }
+    gap: 2.5rem;
   }
 
   .identity {
-    grid-area: identity;
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  /* Carries the name's size so the markers can be measured in em of the name. */
-  .name-line {
-    margin-left: -0.04em;
-    font: 700 clamp(3.5rem, 20cqi, 7rem)/0.85 var(--font-headline);
-  }
-
-  @container intro (min-width: 42rem) {
-    .name-line {
-      font-size: clamp(3.5rem, min(12cqi, 16dvh), 8.5rem);
-    }
-  }
-
-  h1 {
-    display: inline;
-    color: var(--color-primary);
-    font: inherit;
-    letter-spacing: -0.075em;
-  }
-
-  .details {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.2rem;
-    margin-top: 1.75rem;
-    color: var(--color-secondary);
-    font: 400 0.78rem/1.5 var(--font-mono);
-    letter-spacing: 0.03em;
-  }
-
-  /* Each line sits on a solid strip, like a selected terminal line, so it reads over the glyph field. */
-  .details > span {
-    margin-left: -0.45em;
-    padding: 0.05em 0.45em;
+    position: relative;
+    isolation: isolate;
     background: var(--color-base);
   }
 
-  .role {
-    color: var(--color-primary);
-  }
-
-  .clock {
-    min-height: 1.5em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /*
-   * Starts 0.12em past the visible edge of the last letter, with the box tops level with the flat
-   * top of the capitals. The name's text box ends about 0.23em past the ink of its final "e",
-   * which the negative margin takes back.
-   */
-  .profiles {
-    --box: clamp(20px, 0.18em, 24px);
-    --gap: clamp(4px, 0.045em, 6px);
-    display: inline-flex;
-    gap: var(--gap);
-    margin: 0.07em 0 0 calc(0.12em - 0.23em);
-    padding: 0;
-    vertical-align: top;
-    list-style: none;
-  }
-
-  .profiles a {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: var(--box);
-    height: var(--box);
-    border: 1px solid var(--color-outline-subtle);
-    color: var(--color-secondary);
-    transition:
-      border-color 120ms ease,
-      color 120ms ease;
-  }
-
-  /* About 30×44px of touch area; neighbouring areas meet in the gap without overlapping. */
-  .profiles a::after {
-    content: '';
+  .backdrop {
     position: absolute;
-    inset: -11px calc(var(--gap) / -2);
+    inset: 20% -5% -10% 0;
+    z-index: -1;
+    pointer-events: none;
+    mix-blend-mode: difference;
+    mask-image:
+      radial-gradient(ellipse 50% 62% at 75% 60%, black, transparent 87%),
+      linear-gradient(to left, transparent, black 15%);
+    mask-composite: intersect;
   }
 
-  .profiles a:hover,
-  .profiles a:focus-visible {
-    border-color: var(--color-primary);
+  h1 {
+    width: fit-content;
+    margin-left: -0.04em;
     color: var(--color-primary);
+    font: 700 clamp(4rem, 23cqi, 7rem)/0.9 var(--font-headline);
+    letter-spacing: -0.075em;
+  }
+
+  .role {
+    margin-top: 1.4rem;
+    color: var(--color-primary);
+    font: 500 clamp(1.1rem, 1.8vw, 1.55rem)/1.35 var(--font-headline);
+    letter-spacing: -0.035em;
+  }
+
+  .details,
+  .details > span,
+  .profiles {
+    display: flex;
+    align-items: center;
+  }
+
+  .details {
+    flex-wrap: wrap;
+    gap: 0.4rem 1.15rem;
+    margin-top: 0.8rem;
+    color: var(--color-secondary);
+    font: 400 0.8rem/1.5 var(--font-mono);
+  }
+
+  .details > span {
+    gap: 0.45rem;
+    background: var(--color-base);
+    box-shadow: 0 0 0.75rem 0.3rem var(--color-base);
+  }
+
+  .details svg {
+    width: 1rem;
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  .profiles {
+    container-type: inline-size;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+    gap: min(2cqi, 0.75rem);
   }
 
   .profiles svg {
-    width: clamp(12px, 0.1em, 14px);
-    height: clamp(12px, 0.1em, 14px);
+    width: 1.05rem;
     fill: currentColor;
   }
 
-  .essay {
-    grid-area: essay;
-    align-self: start;
+  @container (max-width: 28rem) {
+    .profiles li {
+      flex: 1;
+    }
+
+    .profiles a {
+      gap: 0.35rem;
+      padding-inline: 0.25rem;
+      font-size: clamp(0.8rem, 4cqi, 0.925rem);
+    }
+
+    .profiles svg {
+      width: 1.1em;
+    }
   }
 
   .headline {
     color: var(--color-primary);
-    font: 500 clamp(1.6rem, 2.4vw, 2.4rem)/1.15 var(--font-headline);
-    letter-spacing: -0.035em;
-    text-wrap: pretty;
-  }
-
-  /* The typed line sits on an invisible full copy, so the slide keeps its final height while it types. */
-  .headline {
-    display: grid;
-  }
-
-  .ghost,
-  .typed {
-    grid-area: 1 / 1;
-  }
-
-  .ghost {
-    visibility: hidden;
-  }
-
-  .caret {
-    display: inline-block;
-    width: 0.45em;
-    height: 0.85em;
-    margin-left: 0.1em;
-    vertical-align: -0.05em;
-    background: currentColor;
+    font: 500 clamp(1.65rem, 2.65vw, 2.5rem)/1.14 var(--font-headline);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .typed span {
-      animation: type-in 0s calc(300ms + var(--i) * 30ms) both;
-    }
-
-    .typed .caret {
-      animation: blink 1.1s steps(1) calc(300ms + var(--n) * 30ms) infinite;
+    .headline {
+      animation: arrive 450ms ease-out;
     }
   }
 
-  @keyframes type-in {
+  @keyframes arrive {
     from {
-      display: none;
-    }
-  }
-
-  @keyframes blink {
-    50% {
       opacity: 0;
+      translate: 0 0.5rem;
     }
   }
 
   .summary {
-    margin-top: 1.5rem;
-    color: var(--color-secondary);
-    font: 400 1rem/1.65 var(--font-headline);
-  }
-
-  .activity {
-    grid-area: activity;
-  }
-
-  .focus {
-    grid-area: focus;
-  }
-
-  .label {
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--color-outline);
-    color: var(--color-muted);
-    font: 400 0.68rem/1.5 var(--font-mono);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
-  .focus ul {
-    display: grid;
-    gap: 1rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .focus-title {
-    color: var(--color-primary);
-    font: 500 1rem/1.35 var(--font-headline);
-    letter-spacing: -0.015em;
-  }
-
-  .focus-title span {
-    margin-left: 0.5rem;
-    color: var(--color-muted);
-    font: 400 0.68rem/1.5 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .focus-text {
-    margin-top: 0.25rem;
-    color: var(--color-secondary);
-    font: 400 0.9rem/1.5 var(--font-headline);
+    margin-top: 1.25rem;
+    font: 400 1.05rem/1.6 var(--font-headline);
+    text-wrap: pretty;
   }
 
   .now {
     display: flex;
-    gap: 0.9rem;
-    margin-top: 1.5rem;
-    padding: 0.75rem 1rem;
+    gap: 1rem;
+    align-items: baseline;
+    margin-top: 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-control);
     border: 1px solid var(--color-outline-subtle);
-    color: var(--color-secondary);
-    font: 400 0.78rem/1.55 var(--font-mono);
+    background: var(--color-surface);
+    font: 400 0.925rem/1.5 var(--font-headline);
   }
 
-  .now span {
-    flex: none;
-    color: var(--color-primary);
-    letter-spacing: 0.1em;
+  .now span,
+  h2 {
+    font: 400 0.75rem/1.5 var(--font-mono);
+    letter-spacing: 0.11em;
     text-transform: uppercase;
   }
 
-  @media (max-width: 760px) {
-    .intro {
-      padding-top: 2.5rem;
+  .now span {
+    color: var(--color-primary);
+  }
+
+  h2 {
+    padding-bottom: 0.8rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-outline-subtle);
+  }
+
+  .focus ul {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.85rem;
+    color: var(--color-primary);
+    font: 500 1.125rem/1.35 var(--font-headline);
+    letter-spacing: -0.025em;
+  }
+
+  h3 span {
+    color: var(--color-muted);
+    font: 400 0.75rem/1.5 var(--font-mono);
+    letter-spacing: 0;
+  }
+
+  .focus p {
+    margin-top: 0.25rem;
+    font: 400 0.975rem/1.5 var(--font-headline);
+    text-wrap: pretty;
+  }
+
+  @container intro (max-width: 47rem) {
+    .layout {
+      gap: 2rem;
+    }
+
+    .backdrop {
+      inset: -1.75rem -4% auto 35%;
+      height: clamp(7.5rem, 37cqi, 11rem);
+      mask-image: radial-gradient(ellipse 32% 55% at 72% 50%, black, transparent);
+    }
+
+    .role {
+      margin-top: 1rem;
+    }
+
+    .details {
+      margin-top: 0.6rem;
+      font-size: 0.75rem;
+      column-gap: 0.75rem;
+    }
+
+    .profiles {
+      margin-top: 1.25rem;
+    }
+
+    .headline {
+      font-size: clamp(1.4rem, 7.25cqi, 2rem);
+    }
+
+    .summary {
+      margin-top: 0.875rem;
+      font-size: 1rem;
+    }
+
+    .now {
+      display: block;
+      margin-top: 1rem;
+    }
+
+    .now span {
+      margin-right: 0.65rem;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .profiles a {
-      transition: none;
+  @container intro (max-width: 20.5rem) {
+    .details {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+
+  @container intro (min-width: 47rem) {
+    .layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(2.25rem, 6dvh, 5rem) 6cqi;
+    }
+
+    h1 {
+      font-size: clamp(5rem, min(12cqi, 16dvh), 8.5rem);
+    }
+  }
+
+  @media (min-width: 901px) and (max-height: 810px) {
+    .intro {
+      padding-block: 1.5rem;
+    }
+    .layout {
+      row-gap: 2rem;
+    }
+    .headline {
+      font-size: clamp(1.65rem, 2.5vw, 2rem);
+    }
+    .summary {
+      margin-top: 1rem;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    .now {
+      margin-top: 1rem;
+      padding-block: 0.65rem;
+    }
+    .focus ul {
+      gap: 0.85rem;
     }
   }
 </style>

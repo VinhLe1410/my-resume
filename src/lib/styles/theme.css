@@ -1,3 +1,4 @@
+@import '@fontsource/space-grotesk/400.css';
 @import '@fontsource/space-grotesk/500.css';
 @import '@fontsource/space-grotesk/700.css';
 @import '@fontsource/jetbrains-mono/300.css';
@@ -10,20 +11,37 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Surfaces */
-  --color-base: #080808;
-  --color-surface: #131313;
-  --color-surface-dim: #0e0e0e;
-  --color-surface-high: #2a2a2a;
+  --color-base: light-dark(#fafaf9, #101010);
+  --color-surface: light-dark(#ffffff, #191919);
+  --color-surface-high: light-dark(#eaeae8, #2c2c2c);
 
   /* Text & foreground */
-  --color-primary: #ffffff;
-  --color-secondary: #c6c6c6;
-  --color-muted: #919191;
-  --color-ghost: #7b7b7b;
+  --color-primary: light-dark(#171717, #f6f6f6);
+  --color-secondary: light-dark(#414141, #cecece);
+  --color-muted: light-dark(#626262, #a5a5a5);
 
   /* Outlines */
-  --color-outline: #919191;
-  --color-outline-subtle: #474747;
+  --color-outline: light-dark(#b9b9b6, #565656);
+  --color-outline-subtle: light-dark(#dededb, #323232);
+
+  /* Controls */
+  --spacing-control: 2.75rem;
+  --radius-control: 0.6rem;
+  --radius-inset: calc(var(--radius-control) - 3px);
+}
+
+html {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) {
+    color-scheme: light;
+  }
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
 }
 
 html,
@@ -38,13 +56,74 @@ body {
   outline-offset: 4px;
 }
 
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: var(--spacing-control);
+  padding-inline: 1rem;
+  border: 1px solid var(--color-outline-subtle);
+  border-radius: var(--radius-control);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  font: 500 0.925rem/1 var(--font-headline);
+  cursor: pointer;
+}
+
+.action:hover,
+.action:focus-visible {
+  border-color: var(--color-outline);
+  background: var(--color-surface-high);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action {
+    transition:
+      translate 180ms,
+      border-color 180ms,
+      background-color 180ms;
+  }
+
+  .action:hover {
+    translate: 0 -2px;
+  }
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-control);
+  height: var(--spacing-control);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.line-icon {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 kbd {
   display: inline-grid;
   place-items: center;
-  min-width: 1.6em;
-  height: 1.6em;
+  min-width: 1.85em;
+  height: 1.85em;
   padding-inline: 0.35em;
-  border: 1px solid var(--color-outline-subtle);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-inset);
+  background: var(--color-surface);
   color: var(--color-secondary);
   font: inherit;
   font-family: var(--font-mono);
@@ -52,6 +131,15 @@ kbd {
   transition:
     border-color 180ms ease,
     color 180ms ease;
+}
+
+.tags li {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-inset);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-subtle);
+  color: var(--color-secondary);
+  font: 400 0.8125rem/1.4 var(--font-mono);
 }
 
 /* Set by search navigation on the element it scrolled to. */
@@ -62,13 +150,13 @@ kbd {
 @keyframes found {
   0%,
   40% {
-    background-color: rgb(255 255 255 / 0.1);
-    box-shadow: 0 0 0 0.4rem rgb(255 255 255 / 0.1);
+    background-color: var(--color-surface-high);
+    box-shadow: 0 0 0 0.4rem var(--color-surface-high);
   }
 
   100% {
-    background-color: rgb(255 255 255 / 0);
-    box-shadow: 0 0 0 0.4rem rgb(255 255 255 / 0);
+    background-color: transparent;
+    box-shadow: 0 0 0 0.4rem transparent;
   }
 }
 

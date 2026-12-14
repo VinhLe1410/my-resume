@@ -68,41 +68,22 @@ void main() {
 }
 `;
 
-// 2. A field of ASCII glyphs whose density follows drifting noise and the pointer.
-export const ascii = `${PRELUDE}
-float glyph(int bits, vec2 p) {
-  ivec2 q = ivec2(floor(p * vec2(2.5, -2.5) + 2.5));
-  if (q.x < 0 || q.x > 4 || q.y < 0 || q.y > 4) return 0.0;
-  return float((bits >> (q.x + 5 * q.y)) & 1);
-}
-
+// A dotted ribbon. Sample the wave once per column so the dots stay round on steep slopes.
+export const ribbon = `${PRELUDE}
 void main() {
-  vec2 cell = vec2(8.0, 11.0) * u_dpr;
-  vec2 id = floor(gl_FragCoord.xy / cell);
-  vec2 center = (id + 0.5) * cell;
-  vec2 local = (gl_FragCoord.xy - center) / (cell * 0.5) * vec2(1.0, 1.4);
-
-  float t = u_time;
-  vec2 uv = center / u_res.y;
-  float field = fbm(uv * 1.8 + vec2(t * 0.04, -t * 0.02));
-  float ripple = 0.5 + 0.5 * sin(pointer(center) * 28.0 - t * 2.2);
-  float near = exp(-pow(pointer(center), 2.0) * 6.0);
-  float v = smoothstep(0.35, 0.85, field) * 0.75 + near * ripple * 0.45;
-
-  int bits = 0;
-  if (v > 0.12) bits = 4096;      // .
-  if (v > 0.25) bits = 65600;     // :
-  if (v > 0.38) bits = 332772;    // *
-  if (v > 0.5) bits = 15255086;   // o
-  if (v > 0.62) bits = 15252014;  // 8
-  if (v > 0.74) bits = 13199452;  // @
-  if (v > 0.86) bits = 11512810;  // #
-
-  float lit = glyph(bits, local);
-  // Dim by default so text on top stays readable; brighter only around the pointer.
-  vec3 ink = mix(vec3(0.24), vec3(0.9), near);
-  vec3 color = mix(vec3(0.031), ink, lit * (0.3 + v * 0.55));
-  outColor = vec4(color, 1.0);
+  float spacing = 5.5 * u_dpr;
+  float column = (floor(gl_FragCoord.x / spacing) + 0.5) * spacing;
+  float x = column / u_res.x;
+  float t = u_time * 0.32;
+  float crest = 0.43 + 0.18 * sin(11.0 * x - 1.0 + 0.6 * sin(t)) + 0.06 * sin(17.0 * x + t);
+  float pull = exp(-pow(pointer(vec2(column, crest * u_res.y)), 2.0) * 8.0);
+  crest += pull * (u_mouse.y / u_res.y - crest) * 0.6;
+  float pitch = (4.6 + 1.9 * sin(10.0 * x + t)) * u_dpr;
+  float row = (gl_FragCoord.y - crest * u_res.y) / pitch;
+  float distanceToDot = length(vec2(gl_FragCoord.x - column, (row - round(row)) * pitch));
+  float alpha = 1.0 - smoothstep(0.55 * u_dpr, 1.3 * u_dpr, distanceToDot);
+  float fade = 1.0 - smoothstep(0.0, 18.0, abs(row));
+  outColor = vec4(vec3(1.0), alpha * fade * (0.58 + 0.35 * pull));
 }
 `;
 

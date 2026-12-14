@@ -11,10 +11,12 @@
     <div class="projects">
       {#each data as project, index (project.name)}
         <!-- Same columns as an Experience role, so both sections share one left edge. -->
-        <article class="row" id={anchor.project(index)}>
+        <article class="row">
           <div class="meta">
-            <span class="status">{project.status}</span>
-            <span>{project.period}</span>
+            <div class="timing">
+              <span class="status">{project.status}</span>
+              <span>{project.period}</span>
+            </div>
             <ul class="tags" aria-label="Built with">
               {#each project.tags as tag (tag)}
                 <li>{tag}</li>
@@ -25,7 +27,7 @@
           <div class="content">
             <div class="pitch">
               <div class="title-line">
-                <h3>{project.name}</h3>
+                <h3 id={anchor.project(index)}>{project.name}</h3>
                 <span class="aside">More to come soon™</span>
               </div>
               <p class="lead">{project.summary}</p>
@@ -52,7 +54,7 @@
     gap: clamp(2rem, 6vw, 7rem);
   }
 
-  .meta {
+  .timing {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -66,9 +68,21 @@
     color: var(--color-primary);
   }
 
+  .status::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.65rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 4px var(--color-surface-high);
+  }
+
   .tags {
-    display: grid;
-    gap: 0.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-top: 1.25rem;
     padding: 1rem 0 0;
     border-top: 1px solid var(--color-outline-subtle);
@@ -102,8 +116,9 @@
   }
 
   h3 {
+    scroll-margin-top: calc(var(--section-bar-height) + 2rem);
     color: var(--color-primary);
-    font: 700 clamp(1.6rem, 3.2vw, 2.8rem)/1.13 var(--font-headline);
+    font: 700 clamp(1.6rem, 2.8vw, 2.5rem)/1.13 var(--font-headline);
     letter-spacing: -0.045em;
   }
 
@@ -138,22 +153,45 @@
   @media (max-width: 760px) {
     .row {
       grid-template-columns: 1fr;
-      gap: 1.5rem;
+      gap: 1rem;
     }
 
-    .meta {
+    .meta,
+    .content {
+      display: contents;
+    }
+
+    .timing {
       flex-direction: row;
       flex-wrap: wrap;
       gap: 0.5rem 1.25rem;
     }
 
+    .pitch {
+      grid-row: 2;
+    }
+
+    h3 {
+      scroll-margin-top: calc(var(--section-bar-height) + 4rem);
+    }
+
+    .lead {
+      margin-top: 0.875rem;
+    }
+
     .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1rem;
-      width: 100%;
-      margin-top: 0.25rem;
-      padding-top: 0.75rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .why {
+      padding-top: 1rem;
+    }
+
+    .why p {
+      margin-top: 1rem;
+      font-size: 1rem;
     }
   }
 </style>

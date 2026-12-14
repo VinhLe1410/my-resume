@@ -12,7 +12,7 @@
       {#each data as category, group (category.label)}
         <div class="category" id={anchor.skillGroup(group)}>
           <h3>{category.label}</h3>
-          <ul>
+          <ul class="tags">
             {#each category.items as item, index (item)}
               <li id={anchor.skill(group, index)}>{item}</li>
             {/each}
@@ -27,7 +27,7 @@
   .skill-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3rem 5rem;
+    gap: 2rem 5rem;
   }
 
   .category {
@@ -36,7 +36,7 @@
   }
 
   h3 {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     color: var(--color-primary);
     font: 500 1.25rem/1.3 var(--font-headline);
     letter-spacing: -0.03em;
@@ -45,20 +45,22 @@
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem 1.25rem;
-    padding: 0 0.75rem 0 0;
-    list-style: none;
-  }
-
-  li {
-    color: var(--color-primary);
-    font: 400 0.84rem/1.6 var(--font-mono);
+    gap: 0.5rem;
   }
 
   @media (max-width: 760px) {
     .skill-grid {
       grid-template-columns: 1fr;
-      gap: 2.5rem;
+      gap: 1.75rem;
+    }
+
+    .category:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    h3 {
+      margin-bottom: 0.75rem;
     }
   }
 </style>

@@ -130,7 +130,7 @@ export const searchEntries: SearchEntry[] = [
       'Side Projects',
       project.name,
       `Side project · ${project.status}`,
-      reveal(anchor.project(p), 'center'),
+      reveal(anchor.project(p), 'start'),
       `side project ${project.summary} ${project.tags.join(' ')}`,
     ),
   ),

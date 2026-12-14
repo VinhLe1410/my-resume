@@ -110,8 +110,17 @@
   }
 
   @media (max-width: 760px) {
+    section {
+      padding-bottom: 2.5rem;
+    }
+
     .section-heading {
       gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    h2 {
+      font-size: clamp(1.65rem, 8vw, 2rem);
     }
   }
 </style>
